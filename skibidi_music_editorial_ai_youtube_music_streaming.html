@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>skibidi music — Listen by Feeling</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Plus Jakarta Sans + Noto Sans Thai + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Official YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans Thai"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0B0B0E',
+                        card: '#131318',
+                        cardHover: '#1A1A22',
+                        elevated: '#1E1E26',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent: #E11D48;
+            --accent-soft: rgba(225, 29, 72, 0.14);
+        }
+
+        body {
+            background-color: #0B0B0E;
+            color: #F4F4F6;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Editorial Subtle Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Tactile Surfaces */
+        .panel-surface {
+            background: #131318;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .glass-bar {
+            background: rgba(14, 14, 19, 0.86);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Animated Brand App Icon & Kinetic Text */
+        @keyframes eqWave1 {
+            0%, 100% { height: 7px; }
+            50% { height: 19px; }
+        }
+        @keyframes eqWave2 {
+            0%, 100% { height: 18px; }
+            50% { height: 6px; }
+        }
+        @keyframes eqWave3 {
+            0%, 100% { height: 9px; }
+            50% { height: 21px; }
+        }
+        @keyframes vinylSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes letterFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2.5px); }
+        }
+
+        .eq-1 { animation: eqWave1 0.85s ease-in-out infinite; }
+        .eq-2 { animation: eqWave2 0.65s ease-in-out infinite; }
+        .eq-3 { animation: eqWave3 0.95s ease-in-out infinite; }
+
+        .vinyl-spinning {
+            animation: vinylSpin 9s linear infinite;
+        }
+        .vinyl-paused {
+            animation: vinylSpin 9s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .brand-char {
+            display: inline-block;
+            animation: letterFloat 2.8s ease-in-out infinite;
+        }
+
+        /* Secret 5-tap ripple feedback */
+        @keyframes tapPulse {
+            0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+        }
+        .secret-tap-active {
+            animation: tapPulse 0.35s ease-out;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.14);
+            height: 4px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-obsidian text-zinc-100 select-none">
+
+    <!-- Toast Notifications -->
+    <div id="toast-stack" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         1. PRE-APP AI MOOD CONCIERGE GATEKEEPER
+    ====================================================================== -->
+    <section id="gatekeeper-view" class="fixed inset-0 z-50 bg-[#0B0B0E] flex items-center justify-center p-4 sm:p-8 overflow-y-auto transition-all duration-500">
+        <!-- Subtle top bar with Account / Skip -->
+        <div class="fixed top-0 inset-x-0 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
+            <div onclick="handleSecretLogoTap(this)" class="flex items-center gap-2.5 cursor-pointer group" title="skibidi music">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center shadow-sm group-hover:border-white/25 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none">
+                        <rect x="9" y="16" width="3.5" height="12" rx="1.75" fill="#F43F5E" class="eq-1"/>
+                        <rect x="15.5" y="10" width="3.5" height="20" rx="1.75" fill="#FFFFFF" class="eq-2"/>
+                        <rect x="22" y="14" width="3.5" height="15" rx="1.75" fill="#FB923C" class="eq-3"/>
+                        <rect x="28.5" y="17" width="3.5" height="10" rx="1.75" fill="#A1A1AA" class="eq-1"/>
+                    </svg>
+                </div>
+                <span id="gate-brand-kinetic" class="font-bold text-lg tracking-tight text-white"></span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="gate-auth-btn" onclick="openAuthModal()" class="text-xs font-medium px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 flex items-center gap-2 transition cursor-pointer">
+                    <i data-lucide="user-circle-2" class="w-4 h-4 text-rose-400"></i>
+                    <span id="gate-auth-label">เข้าสู่ระบบ / เชื่อม Google</span>
+                </button>
+                <button onclick="enterAppDirectly()" class="text-xs font-medium px-3.5 py-2 rounded-full text-zinc-400 hover:text-white transition cursor-pointer">
+                    เข้าสู่แอปเลย →
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Editorial Prompt Card -->
+        <div class="w-full max-w-2xl my-auto pt-14 pb-6 space-y-7">
+            <div class="space-y-3 text-center sm:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-white/10 text-xs text-zinc-300">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span>YouTube Thailand Music Engine + AI Mood Concierge</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
+                    ตอนนี้คุณกำลังรู้สึกแบบไหน<br/>
+                    <span class="text-zinc-400 font-semibold">เล่าให้เราฟังก่อนเริ่มเปิดเพลง</span>
+                </h1>
+                <p class="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
+                    พิมพ์บรรยากาศ ความรู้สึก หรือกิจกรรมที่ทำอยู่ AI จะช่วยค้นหาเพลงจริงจาก YouTube ประเทศไทย ที่ตรงกับอารมณ์ของคุณในวินาทีนี้
+                </p>
+            </div>
+
+            <!-- Mood Input Box -->
+            <div class="panel-surface rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+                <textarea id="gate-mood-textarea" rows="3"
+                    placeholder="เช่น: ฝนตกปรอยๆ อยู่บนรถไฟฟ้า อยากฟังเพลงอินดี้ไทยชิลๆ หรือ ปั่นงานดึกมาก ขอเพลง Lo-fi ไม่มีเนื้อร้อง..."
+                    class="w-full bg-transparent text-white placeholder-zinc-500 text-sm sm:text-base outline-none resize-none leading-relaxed"></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/5">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="fillMoodPrompt('ฝนตกตอนเย็น นั่งมองหน้าต่าง อยากฟังเพลงอินดี้ไทยฮีลใจ')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer">
+                            🌧️ ฝนตกฮีลใจ
+                        </button>
+                        <button type="button" onclick="fillMoodPrompt('ขับรถกลางคืนบนทางด่วน เปิดกระจกรับลม ฟีลพระเอก MV')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer">
+                            🌃 ขับรถกลางคืน
+                        </button>
+                        <button type="button" onclick="fillMoodPrompt('อ่านหนังสือ ปั่นงานดึก ต้องการสมาธิแบบ Lo-fi สบายๆ')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer">
+                            💻 โฟกัสปั่นงาน
+                        </button>
+                        <button type="button" onclick="fillMoodPrompt('อยากฟัง T-Pop สนุกๆ เต้นแก้เครียด เติมพลังบวก')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer">
+                            🔥 T-Pop เติมพลัง
+                        </button>
+                    </div>
+
+                    <button id="gate-submit-btn" onclick="submitGatekeeperMood()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-md">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-rose-600"></i>
+                        <span>ค้นหาเพลงตามอารมณ์</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading status -->
+            <div id="gate-loading" class="hidden items-center justify-center gap-2.5 text-xs text-zinc-400">
+                <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-rose-500"></i>
+                <span>กำลังวิเคราะห์อารมณ์และดึงเพลงจาก YouTube Thailand...</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. MAIN APPLICATION WORKSPACE
+    ====================================================================== -->
+    <div id="app-workspace" class="flex flex-col h-screen overflow-hidden opacity-0 pointer-events-none transition-opacity duration-500">
+        
+        <div class="flex flex-1 overflow-hidden">
+            
+            <!-- LEFT SIDEBAR -->
+            <aside class="hidden md:flex flex-col w-64 bg-[#0E0E12] border-r border-white/[0.07] p-4 justify-between shrink-0">
+                <div class="space-y-6">
+                    <!-- Brand Icon (5-Click Secret Turso DB Trigger!) -->
+                    <div class="flex items-center justify-between px-1">
+                        <div id="sidebar-secret-logo" onclick="handleSecretLogoTap(this)" class="flex items-center gap-2.5 cursor-pointer group" title="skibidi music">
+                            <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center group-hover:border-rose-500/50 transition">
+                                <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none">
+                                    <rect x="9" y="16" width="3.5" height="12" rx="1.75" fill="#F43F5E" class="eq-1"/>
+                                    <rect x="15.5" y="10" width="3.5" height="20" rx="1.75" fill="#FFFFFF" class="eq-2"/>
+                                    <rect x="22" y="14" width="3.5" height="15" rx="1.75" fill="#FB923C" class="eq-3"/>
+                                    <rect x="28.5" y="17" width="3.5" height="10" rx="1.75" fill="#A1A1AA" class="eq-1"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div id="sidebar-brand-kinetic" class="font-bold text-base tracking-tight text-white leading-none"></div>
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    <span id="turso-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>
+                                    <span id="turso-status-text" class="text-[10px] text-zinc-500 font-mono">Local Storage</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Nav -->
+                    <nav class="space-y-1">
+                        <button onclick="navigateTab('home')" id="nav-btn-home" class="sidebar-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-zinc-800/80 text-white transition cursor-pointer">
+                            <i data-lucide="home" class="w-4 h-4 text-rose-400"></i>
+                            <span>หน้าหลัก</span>
+                        </button>
+                        <button onclick="navigateTab('search')" id="nav-btn-search" class="sidebar-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-400"></i>
+                            <span>ค้นหา YouTube TH</span>
+                        </button>
+                        <button onclick="navigateTab('explore')" id="nav-btn-explore" class="sidebar-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                            <i data-lucide="compass" class="w-4 h-4 text-zinc-400"></i>
+                            <span>สำรวจตามอารมณ์</span>
+                        </button>
+                        <button onclick="navigateTab('studio')" id="nav-btn-studio" class="sidebar-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                            <i data-lucide="sliders" class="w-4 h-4 text-zinc-400"></i>
+                            <span>Soundscape & Focus</span>
+                        </button>
+                    </nav>
+
+                    <!-- User Playlists -->
+                    <div class="pt-2 border-t border-white/[0.06]">
+                        <div class="flex items-center justify-between px-2 mb-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">เพลย์ลิสต์ของคุณ</span>
+                            <button onclick="openNewPlaylistModal()" class="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer" title="สร้างเพลย์ลิสต์ใหม่">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div id="sidebar-playlist-list" class="space-y-0.5 max-h-48 overflow-y-auto pr-1">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Account Profile Card -->
+                <div class="space-y-2">
+                    <button onclick="reopenGatekeeper()" class="w-full px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.07] text-xs text-zinc-300 flex items-center justify-between transition cursor-pointer">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-rose-400"></i>
+                            <span>เช็กอารมณ์ใหม่</span>
+                        </span>
+                        <span class="text-[10px] text-zinc-500">AI</span>
+                    </button>
+
+                    <div onclick="openAuthModal()" class="p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/[0.08] flex items-center gap-2.5 cursor-pointer transition">
+                        <div id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-rose-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                            G
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1">
+                                <span id="sidebar-user-name" class="text-xs font-semibold text-white truncate">ผู้เยี่ยมชม (Guest)</span>
+                                <span id="sidebar-google-badge" class="hidden shrink-0" title="เชื่อมต่อ Google แล้ว">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/><path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.98-5.22Z"/></svg>
+                                </span>
+                            </div>
+                            <div id="sidebar-user-sub" class="text-[10px] text-zinc-400 truncate">คลิกเพื่อสร้างบัญชี / เชื่อม Google</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT COLUMN -->
+            <main class="flex-1 flex flex-col overflow-hidden bg-obsidian">
+                
+                <!-- Top Sticky Header -->
+                <header class="h-16 px-4 sm:px-7 border-b border-white/[0.07] bg-[#0B0B0E]/90 backdrop-blur-xl flex items-center justify-between gap-4 shrink-0">
+                    <!-- Mobile Secret Logo -->
+                    <div onclick="handleSecretLogoTap(this)" class="flex md:hidden items-center gap-2 cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 40 40" fill="none">
+                                <rect x="9" y="16" width="3.5" height="12" rx="1.75" fill="#F43F5E" class="eq-1"/>
+                                <rect x="15.5" y="10" width="3.5" height="20" rx="1.75" fill="#FFFFFF" class="eq-2"/>
+                                <rect x="22" y="14" width="3.5" height="15" rx="1.75" fill="#FB923C" class="eq-3"/>
+                            </svg>
+                        </div>
+                        <span class="font-bold text-sm text-white">skibidi music</span>
+                    </div>
+
+                    <!-- Real YouTube Search Bar -->
+                    <form onsubmit="handleYouTubeSearchSubmit(event)" class="flex-1 max-w-xl relative">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="yt-search-input" type="text"
+                            placeholder="ค้นหาเพลง, ศิลปิน, MV จาก YouTube Thailand..."
+                            class="w-full bg-zinc-900/90 hover:bg-zinc-900 focus:bg-zinc-900 border border-white/10 focus:border-rose-500/60 rounded-full pl-10 pr-24 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                        <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200 transition cursor-pointer">
+                            ค้นหา
+                        </button>
+                    </form>
+
+                    <!-- Header Right Actions -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleVideoDock()" id="header-video-toggle" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-1.5 transition cursor-pointer" title="แสดง/ซ่อนหน้าต่างวิดีโอ YouTube">
+                            <i data-lucide="tv" class="w-3.5 h-3.5 text-rose-400"></i>
+                            <span class="hidden sm:inline">MV / วิดีโอ</span>
+                        </button>
+                        <button onclick="toggleSidePanel('lyrics')" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="align-left" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span class="hidden sm:inline">AI Story & เนื้อเพลง</span>
+                        </button>
+                        <button onclick="openAuthModal()" class="md:hidden p-2 rounded-full bg-zinc-900 border border-white/10 text-zinc-200">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Mobile Navigation Strip -->
+                <div class="flex md:hidden border-b border-white/[0.06] bg-[#0E0E12] px-2 py-1.5 justify-around text-[11px]">
+                    <button onclick="navigateTab('home')" class="px-2.5 py-1 rounded-lg text-white font-medium">หน้าหลัก</button>
+                    <button onclick="navigateTab('search')" class="px-2.5 py-1 rounded-lg text-zinc-400">ค้นหา YT</button>
+                    <button onclick="navigateTab('explore')" class="px-2.5 py-1 rounded-lg text-zinc-400">อารมณ์</button>
+                    <button onclick="navigateTab('studio')" class="px-2.5 py-1 rounded-lg text-zinc-400">Soundscape</button>
+                </div>
+
+                <!-- Scrollable Content Canvas -->
+                <div id="main-scroll-canvas" class="flex-1 overflow-y-auto p-4 sm:p-7 pb-36 space-y-8">
+                    
+                    <!-- TAB 1: HOME -->
+                    <div id="tab-home" class="space-y-8">
+                        <!-- Editorial Mood Banner -->
+                        <div id="home-mood-card" class="panel-surface rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                                <div class="space-y-2 max-w-2xl">
+                                    <div class="flex items-center gap-2 text-xs font-medium text-rose-400">
+                                        <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                                        <span id="home-mood-tag">Curated for Thailand • YouTube Music Stream</span>
+                                    </div>
+                                    <h2 id="home-mood-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                                        สวัสดี, พร้อมฟังเพลงที่เข้ากับจังหวะชีวิตวันนี้หรือยัง?
+                                    </h2>
+                                    <p id="home-mood-desc" class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                                        เลือกฟังเพลงฮิตจาก YouTube Thailand ด้านล่าง หรือพิมพ์ค้นหาเพลงใดก็ได้ในช่องค้นหาด้านบนเพื่อเล่นทันที
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                                    <button onclick="playFirstCurated()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+                                        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                        <span>เล่นเพลย์ลิสต์แนะนำ</span>
+                                    </button>
+                                    <button onclick="reopenGatekeeper()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+                                        บอกอารมณ์ใหม่
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI / Mood Recommended Grid -->
+                        <section class="space-y-3.5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base sm:text-lg font-bold text-white">คัดมาเพื่อคุณในตอนนี้</h3>
+                                <a href="https://www.youtube.com/?hl=th&gl=TH&app=desktop" target="_blank" rel="noopener noreferrer" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1 transition">
+                                    <span>เปิด YouTube TH</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                            <div id="home-curated-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <!-- Cards populated via JS -->
+                            </div>
+                        </section>
+
+                        <!-- User & Featured Playlists -->
+                        <section class="space-y-3.5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base sm:text-lg font-bold text-white">เพลย์ลิสต์ & มิกซ์ส่วนตัว</h3>
+                                <button onclick="openNewPlaylistModal()" class="text-xs text-rose-400 hover:text-rose-300 font-medium flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> สร้างเพลย์ลิสต์
+                                </button>
+                            </div>
+                            <div id="home-playlists-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                                <!-- Playlist cards -->
+                            </div>
+                        </section>
+
+                        <!-- Trending Thailand YouTube Tracks Table -->
+                        <section class="space-y-3.5">
+                            <h3 class="text-base sm:text-lg font-bold text-white">ยอดนิยมบน YouTube ประเทศไทย</h3>
+                            <div class="panel-surface rounded-2xl overflow-hidden divide-y divide-white/[0.05]" id="home-trending-list">
+                                <!-- Rows populated via JS -->
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- TAB 2: YOUTUBE THAILAND SEARCH RESULTS -->
+                    <div id="tab-search" class="hidden space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">ผลการค้นหาจาก YouTube Thailand</h2>
+                                <p id="yt-search-subtitle" class="text-xs text-zinc-400 mt-0.5">ค้นหาเพลงไทย สากล K-Pop หรือ Lo-Fi ได้โดยตรง</p>
+                            </div>
+                            <a id="yt-external-search-link" href="https://www.youtube.com/?hl=th&gl=TH&app=desktop" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs text-zinc-200 transition self-start">
+                                <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
+                                <span>ดูผลลัพธ์บน YouTube.com (TH)</span>
+                            </a>
+                        </div>
+
+                        <!-- Quick Search Tags -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="quickYouTubeSearch('เพลงไทยฮิต 2025 2026')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 cursor-pointer">เพลงไทยฮิต</button>
+                            <button onclick="quickYouTubeSearch('Thai Indie Chill เพลงอินดี้ฟังสบาย')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 cursor-pointer">Thai Indie</button>
+                            <button onclick="quickYouTubeSearch('Lofi Hip Hop Radio Beats to Relax')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 cursor-pointer">Lo-Fi Study</button>
+                            <button onclick="quickYouTubeSearch('T-Pop Dance Hits')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 cursor-pointer">T-Pop</button>
+                            <button onclick="quickYouTubeSearch('เพลงสากลฟังสบายขับรถ')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 cursor-pointer">Night Drive</button>
+                        </div>
+
+                        <div id="yt-search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <!-- Search results -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: MOOD EXPLORER -->
+                    <div id="tab-explore" class="hidden space-y-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">เลือกฟังตามอารมณ์และบรรยากาศ</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">คลิกหมวดหมู่เพื่อให้ระบบดึงเพลง YouTube ที่เข้ากับโหมดของคุณ</p>
+                        </div>
+
+                        <div id="mood-pills-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                            <!-- Mood cards -->
+                        </div>
+
+                        <div id="mood-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+                            <!-- Mood tracks -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: SOUNDSCAPE & FOCUS STUDIO -->
+                    <div id="tab-studio" class="hidden space-y-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">Soundscape & Focus Studio</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">ฟีเจอร์เสริมพิเศษ: ผสมเสียงธรรมชาติทับบนเพลง YouTube และจับเวลาทำงาน</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <!-- Ambient Mixer -->
+                            <div class="panel-surface rounded-2xl p-6 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-bold text-white text-base">Ambient Soundscape Layer</h3>
+                                        <p class="text-xs text-zinc-400">เปิดเสียงฝนตก คาเฟ่ หรือแผ่นเสียงไวนิล คลอไปกับเพลงที่เล่นอยู่</p>
+                                    </div>
+                                    <span class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 font-mono">WebAudio</span>
+                                </div>
+
+                                <div class="space-y-3.5 pt-2">
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-xs text-zinc-300">
+                                            <span>🌧️ เสียงฝนตกพรำๆ (Rain on Window)</span>
+                                            <span id="lbl-ambient-rain" class="font-mono text-zinc-400">0%</span>
+                                        </div>
+                                        <input type="range" min="0" max="1" step="0.05" value="0" class="w-full" oninput="setAmbientLayer('rain', this.value)">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-xs text-zinc-300">
+                                            <span>📻 เสียงแผ่นเสียงไวนิล (Vinyl Crackle)</span>
+                                            <span id="lbl-ambient-vinyl" class="font-mono text-zinc-400">0%</span>
+                                        </div>
+                                        <input type="range" min="0" max="1" step="0.05" value="0" class="w-full" oninput="setAmbientLayer('vinyl', this.value)">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-xs text-zinc-300">
+                                            <span>🦗 เสียงธรรมชาติยามค่ำคืน (Night Breeze)</span>
+                                            <span id="lbl-ambient-night" class="font-mono text-zinc-400">0%</span>
+                                        </div>
+                                        <input type="range" min="0" max="1" step="0.05" value="0" class="w-full" oninput="setAmbientLayer('night', this.value)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pomodoro Focus Timer -->
+                            <div class="panel-surface rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+                                <div>
+                                    <h3 class="font-bold text-white text-base">Pomodoro Focus Timer</h3>
+                                    <p class="text-xs text-zinc-400">เมื่อครบ 25 นาที ระบบจะหรี่เสียงเพลงอัตโนมัติเพื่อให้คุณพักสายตา</p>
+                                </div>
+                                <div class="bg-zinc-900/90 border border-white/[0.06] rounded-xl p-5 flex items-center justify-between">
+                                    <div>
+                                        <div id="pomodoro-clock" class="text-3xl font-extrabold font-mono text-white tracking-wider">25:00</div>
+                                        <div id="pomodoro-state-label" class="text-xs text-zinc-400 mt-0.5">พร้อมเริ่มรอบโฟกัส</div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button id="pomodoro-start-btn" onclick="togglePomodoroTimer()" class="px-4 py-2 rounded-xl bg-white text-zinc-950 font-bold text-xs hover:bg-zinc-200 transition cursor-pointer">เริ่มจับเวลา</button>
+                                        <button onclick="resetPomodoroTimer()" class="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs hover:bg-zinc-700 transition cursor-pointer">รีเซ็ต</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: PLAYLIST DETAIL VIEW -->
+                    <div id="tab-playlist" class="hidden space-y-6">
+                        <div id="playlist-hero-box" class="panel-surface rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-end gap-5">
+                            <!-- Populated dynamically -->
+                        </div>
+                        <div id="playlist-tracks-container" class="panel-surface rounded-2xl overflow-hidden divide-y divide-white/[0.05]">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- RIGHT DRAWER: AI SONG STORY & LYRICS -->
+            <aside id="right-info-drawer" class="hidden w-80 lg:w-96 bg-[#0E0E12] border-l border-white/[0.07] p-5 flex-col justify-between overflow-y-auto shrink-0">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between pb-3 border-b border-white/[0.07]">
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">AI Vibe & Track Insight</span>
+                        <button onclick="closeSidePanel()" class="p-1 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Current Track Mini Art -->
+                    <div class="flex items-center gap-3">
+                        <img id="drawer-track-thumb" src="" alt="" class="w-14 h-14 rounded-xl object-cover bg-zinc-800">
+                        <div class="min-w-0">
+                            <h4 id="drawer-track-title" class="text-sm font-bold text-white truncate">-</h4>
+                            <p id="drawer-track-artist" class="text-xs text-zinc-400 truncate">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Gemini AI Analysis Box -->
+                    <div class="p-4 rounded-xl bg-zinc-900 border border-white/[0.07] space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-rose-400 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ทำไมเพลงนี้ถึงเข้ากับอารมณ์?
+                            </span>
+                            <button onclick="generateSongInsightWithGemini()" class="text-[11px] text-zinc-400 hover:text-white underline cursor-pointer">วิเคราะห์ใหม่</button>
+                        </div>
+                        <p id="drawer-ai-insight" class="text-xs text-zinc-300 leading-relaxed">
+                            เลือกเพลงที่ต้องการฟังแล้วกด "วิเคราะห์ใหม่" เพื่อให้ AI เล่าเรื่องราวและบรรยากาศของเพลงนี้
+                        </p>
+                    </div>
+
+                    <!-- Direct YouTube Link -->
+                    <a id="drawer-yt-link" href="https://www.youtube.com/?hl=th&gl=TH&app=desktop" target="_blank" rel="noopener noreferrer"
+                        class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-200 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
+                        <span>เปิดดูต้นฉบับบน YouTube Thailand</span>
+                    </a>
+                </div>
+            </aside>
+        </div>
+
+        <!-- FLOATING MINI YOUTUBE VIDEO / MV DOCK (Toggleable) -->
+        <div id="yt-video-dock" class="hidden fixed bottom-24 right-4 z-40 w-72 sm:w-80 rounded-2xl overflow-hidden bg-zinc-950 border border-white/15 shadow-2xl">
+            <div class="px-3 py-2 bg-zinc-900 flex items-center justify-between text-[11px] text-zinc-300">
+                <span class="flex items-center gap-1.5 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span> YouTube Player (TH)
+                </span>
+                <button onclick="toggleVideoDock()" class="text-zinc-400 hover:text-white cursor-pointer">
+                    <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            <div class="aspect-video w-full bg-black relative">
+                <div id="youtube-iframe-target" class="w-full h-full"></div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             3. PERSISTENT BOTTOM PLAYER BAR
+        ================================================================== -->
+        <footer class="glass-bar px-4 sm:px-6 py-3 z-30 shrink-0">
+            <div class="max-w-screen-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                
+                <!-- Left: Vinyl Cover + Track Meta -->
+                <div class="flex items-center gap-3 w-full sm:w-1/3 min-w-0">
+                    <div class="relative w-12 h-12 shrink-0">
+                        <img id="player-thumb" src="https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg" alt="Cover"
+                            class="w-12 h-12 rounded-full object-cover border-2 border-zinc-700 vinyl-paused shadow-md">
+                        <div class="w-3 h-3 rounded-full bg-obsidian border border-zinc-600 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h4 id="player-track-title" class="text-xs sm:text-sm font-bold text-white truncate">lofi hip hop radio 📚 beats to relax/study to</h4>
+                        <p id="player-track-artist" class="text-[11px] text-zinc-400 truncate">Lofi Girl • YouTube</p>
+                    </div>
+                    <button id="player-heart-btn" onclick="toggleLikeCurrentTrack()" class="p-2 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-rose-500 transition cursor-pointer" title="ถูกใจเพลงนี้">
+                        <i data-lucide="heart" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Center: Controls & Seekbar -->
+                <div class="flex flex-col items-center w-full sm:w-1/3 max-w-md">
+                    <div class="flex items-center gap-4 mb-1.5">
+                        <button id="ctrl-shuffle" onclick="toggleShuffleMode()" class="text-zinc-400 hover:text-white transition cursor-pointer" title="สุ่มเพลง">
+                            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="playPreviousTrack()" class="text-zinc-200 hover:text-white transition cursor-pointer" title="ก่อนหน้า">
+                            <i data-lucide="skip-back" class="w-4 h-4 fill-current"></i>
+                        </button>
+                        <button id="ctrl-play-btn" onclick="togglePlayState()" class="w-9 h-9 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shadow transition cursor-pointer">
+                            <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                        </button>
+                        <button onclick="playNextTrack()" class="text-zinc-200 hover:text-white transition cursor-pointer" title="ถัดไป">
+                            <i data-lucide="skip-forward" class="w-4 h-4 fill-current"></i>
+                        </button>
+                        <button id="ctrl-repeat" onclick="toggleRepeatMode()" class="text-zinc-400 hover:text-white transition cursor-pointer" title="เล่นซ้ำ">
+                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <div class="w-full flex items-center gap-2 text-[10px] font-mono text-zinc-400">
+                        <span id="player-time-now">0:00</span>
+                        <input id="player-seek-bar" type="range" min="0" max="100" value="0" class="flex-1" oninput="handleSeekBarInput(this.value)">
+                        <span id="player-time-end">0:00</span>
+                    </div>
+                </div>
+
+                <!-- Right: Volume & Add to Playlist -->
+                <div class="hidden sm:flex items-center justify-end gap-3 w-1/3">
+                    <button onclick="addCurrentToActivePlaylist()" class="p-2 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer" title="เพิ่มลงเพลย์ลิสต์">
+                        <i data-lucide="list-plus" class="w-4 h-4"></i>
+                    </button>
+                    <div class="flex items-center gap-2 w-28">
+                        <i data-lucide="volume-2" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+                        <input id="player-vol-bar" type="range" min="0" max="100" value="80" class="w-full" oninput="handleVolumeInput(this.value)">
+                    </div>
+                </div>
+
+            </div>
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         4. ACCOUNT CREATION & GOOGLE ACCOUNT LINKING MODAL
+    ====================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="panel-surface w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-5 relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Logged-in Profile View -->
+            <div id="auth-logged-in-view" class="hidden space-y-5">
+                <div class="flex items-center gap-3.5">
+                    <div id="profile-modal-avatar" class="w-14 h-14 rounded-full bg-rose-600 flex items-center justify-center text-xl font-bold text-white">
+                        U
+                    </div>
+                    <div>
+                        <h3 id="profile-modal-name" class="text-lg font-bold text-white">User Name</h3>
+                        <p id="profile-modal-email" class="text-xs text-zinc-400">user@example.com</p>
+                        <div id="profile-google-status" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-800 text-[11px] text-zinc-200">
+                            <!-- Status badge -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Link Google Account Button if not yet linked -->
+                <div id="link-google-box" class="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-2.5">
+                    <div class="text-xs font-semibold text-white">เชื่อมต่อบัญชี Google</div>
+                    <p class="text-[11px] text-zinc-400">ผูกบัญชี skibidi music ของคุณเข้ากับ Google เพื่อซิงค์เพลย์ลิสต์และประวัติการฟัง</p>
+                    <button onclick="openGooglePickerSimulation(true)" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/><path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.98-5.22Z"/></svg>
+                        <span>เชื่อมต่อกับบัญชี Google ทันที</span>
+                    </button>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button onclick="syncUserDataToTurso()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition cursor-pointer">
+                        ซิงค์ข้อมูลขึ้น Cloud
+                    </button>
+                    <button onclick="logoutUser()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition cursor-pointer">
+                        ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Register / Sign In View -->
+            <div id="auth-guest-view" class="space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white">บัญชี skibidi music</h3>
+                    <p class="text-xs text-zinc-400">สร้างบัญชีใหม่หรือเข้าสู่ระบบด้วย Google เพื่อเก็บเพลย์ลิสต์ของคุณ</p>
+                </div>
+
+                <!-- Continue with Google Button -->
+                <button onclick="openGooglePickerSimulation(false)" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition cursor-pointer shadow">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/><path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.98-5.22Z"/></svg>
+                    <span>ดำเนินการต่อด้วย Google</span>
+                </button>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-white/10"></div>
+                    <span class="shrink mx-3 text-[11px] text-zinc-500">หรือสร้างบัญชีด้วยอีเมล</span>
+                    <div class="flex-grow border-t border-white/10"></div>
+                </div>
+
+                <form onsubmit="handleLocalAccountRegister(event)" class="space-y-3">
+                    <div>
+                        <label class="text-[11px] text-zinc-400 block mb-1">ชื่อที่แสดง (Display Name)</label>
+                        <input id="reg-name" type="text" required placeholder="เช่น: นนท์ ฟังเพลง" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2 text-sm text-white outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-zinc-400 block mb-1">อีเมล (Email)</label>
+                        <input id="reg-email" type="email" required placeholder="you@gmail.com" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2 text-sm text-white outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-zinc-400 block mb-1">รหัสผ่าน (Password)</label>
+                        <input id="reg-password" type="password" required placeholder="••••••••" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2 text-sm text-white outline-none focus:border-rose-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition cursor-pointer">
+                        สร้างบัญชีและเข้าใช้งาน
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOOGLE ACCOUNT PICKER SIMULATION MODAL -->
+    <div id="google-picker-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="bg-[#18181F] border border-white/15 w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/><path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.98-5.22Z"/></svg>
+                    <span class="font-bold text-sm text-white">เลือกบัญชี Google</span>
+                </div>
+                <button onclick="closeGooglePicker()" class="text-zinc-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-400">เพื่อดำเนินการต่อยัง <span class="text-white font-semibold">skibidi music</span></p>
+
+            <div class="space-y-2">
+                <button onclick="completeGoogleAuth('Skibidi Listener', 'listener.th@gmail.com')" class="w-full p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-sm">S</div>
+                    <div>
+                        <div class="text-xs font-bold text-white">Skibidi Listener</div>
+                        <div class="text-[11px] text-zinc-400">listener.th@gmail.com</div>
+                    </div>
+                </button>
+
+                <div class="pt-2 border-t border-white/10 space-y-2">
+                    <label class="text-[11px] text-zinc-400 block">หรือกรอกอีเมล Google ของคุณเอง:</label>
+                    <div class="flex gap-2">
+                        <input id="custom-google-email" type="email" placeholder="yourname@gmail.com" class="flex-1 rounded-xl bg-zinc-900 border border-white/10 px-3 py-2 text-xs text-white outline-none focus:border-blue-500">
+                        <button onclick="submitCustomGoogleEmail()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">เชื่อมต่อ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. SECRET 5-CLICK TURSO DATABASE CONFIG MODAL
+    ====================================================================== -->
+    <div id="turso-secret-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="panel-surface w-full max-w-lg rounded-2xl p-6 border border-rose-500/30 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Turso Edge Database Config</h3>
+                        <p class="text-[11px] text-zinc-400">ปลดล็อกโหมดนักพัฒนา (5-Tap Secret Vault)</p>
+                    </div>
+                </div>
+                <button onclick="closeTursoModal()" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-medium text-zinc-300 block mb-1">Turso Database URL</label>
+                    <input id="turso-url-input" type="text" placeholder="libsql://your-db-name.turso.io"
+                        class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2.5 text-xs font-mono text-white outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label class="text-xs font-medium text-zinc-300 block mb-1">Turso Auth Token</label>
+                    <input id="turso-token-input" type="password" placeholder="eyJhbGciOiJFZERTQSIsInR5cCI6..."
+                        class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2.5 text-xs font-mono text-white outline-none focus:border-rose-500">
+                </div>
+            </div>
+
+            <div id="turso-log-box" class="p-3 rounded-xl bg-zinc-950 border border-white/[0.06] text-[11px] font-mono text-zinc-400">
+                สถานะ: ยังไม่ได้เชื่อมต่อฐานข้อมูล Turso (ข้อมูลถูกเก็บในเครื่อง)
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button onclick="disconnectTurso()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 cursor-pointer">
+                    ล้างการเชื่อมต่อ
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="saveAndConnectTurso()" id="turso-connect-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
+                        <span>เชื่อมต่อ & สร้างตารางอัตโนมัติ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         6. NEW PLAYLIST MODAL
+    ====================================================================== -->
+    <div id="new-playlist-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="panel-surface w-full max-w-sm rounded-2xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-white">สร้างเพลย์ลิสต์ใหม่</h3>
+            <div class="space-y-3">
+                <input id="playlist-name-field" type="text" placeholder="ชื่อเพลย์ลิสต์..." class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2 text-sm text-white outline-none focus:border-rose-500">
+                <input id="playlist-desc-field" type="text" placeholder="คำอธิบายสั้นๆ (ไม่บังคับ)" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2 text-sm text-white outline-none focus:border-rose-500">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeNewPlaylistModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs text-zinc-300 cursor-pointer">ยกเลิก</button>
+                <button onclick="createNewPlaylist()" class="px-4 py-2 rounded-xl bg-white text-zinc-950 font-bold text-xs cursor-pointer">สร้างเพลย์ลิสต์</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT CORE: YOUTUBE TH ENGINE, TURSO HTTP API, AUTH & GEMINI
+    ====================================================================== -->
+    <script>
+        // -------------------------------------------------------------------
+        // 1. REAL YOUTUBE THAILAND CURATED SEED CATALOG (Verified Video IDs)
+        // -------------------------------------------------------------------
+        const SEED_YOUTUBE_TRACKS = [
+            {
+                id: 'jfKfPfyJRdk',
+                title: 'lofi hip hop radio 📚 beats to relax/study to',
+                artist: 'Lofi Girl',
+                mood: 'focus',
+                durationSec: 3600,
+                thumb: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg'
+            },
+            {
+                id: '4xDzrJKXOOY',
+                title: 'synthwave radio 🌌 beats to chill/game to',
+                artist: 'Lofi Girl Synthwave',
+                mood: 'nightdrive',
+                durationSec: 3600,
+                thumb: 'https://i.ytimg.com/vi/4xDzrJKXOOY/hqdefault.jpg'
+            },
+            {
+                id: 'rUxyKA_-grg',
+                title: 'lofi hip hop radio 💤 beats to sleep/chill to',
+                artist: 'Lofi Girl Chill',
+                mood: 'chill',
+                durationSec: 3600,
+                thumb: 'https://i.ytimg.com/vi/rUxyKA_-grg/hqdefault.jpg'
+            },
+            {
+                id: '5qap5aO4i9A',
+                title: 'Rainy Night in Bangkok — Thai Chill Lo-Fi Mix',
+                artist: 'Bangkok Soundscapes',
+                mood: 'chill',
+                durationSec: 1840,
+                thumb: 'https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg'
+            },
+            {
+                id: 'DWcJFNfaw9c',
+                title: 'Deep Focus Ambient Study Session (432Hz)',
+                artist: 'Ambient Worlds',
+                mood: 'focus',
+                durationSec: 2400,
+                thumb: 'https://i.ytimg.com/vi/DWcJFNfaw9c/hqdefault.jpg'
+            },
+            {
+                id: '7NOSDKb0HlU',
+                title: 'Midnight Tokyo & Sukhumvit Night Drive Mix',
+                artist: 'Nightfall Radio',
+                mood: 'nightdrive',
+                durationSec: 2150,
+                thumb: 'https://i.ytimg.com/vi/7NOSDKb0HlU/hqdefault.jpg'
+            }
+        ];
+
+        const MOOD_PRESETS = [
+            { id: 'chill', label: 'ฝนตก / ฮีลใจ', query: 'เพลงอินดี้ไทยฟังสบาย ชิลๆ', icon: '🌧️' },
+            { id: 'nightdrive', label: 'ขับรถกลางคืน', query: 'เพลงขับรถกลางคืน สากล ไทย', icon: '🌃' },
+            { id: 'focus', label: 'โฟกัสปั่นงาน', query: 'lofi hip hop beats to study relax', icon: '💻' },
+            { id: 'tpop', label: 'T-Pop ฮิตติดชาร์ต', query: 'T-Pop เพลงไทยฮิตล่าสุด', icon: '🔥' },
+            { id: 'sad', label: 'ดึกแล้วเหงา', query: 'เพลงเศร้า อกหัก ฟังตอนกลางคืน', icon: '🌙' },
+            { id: 'indie', label: 'Indie ไทยนอกกระแส', query: 'เพลงอินดี้ไทยเพราะๆ', icon: '🎸' }
+        ];
+
+        // -------------------------------------------------------------------
+        // 2. PERSISTENT APP STATE
+        // -------------------------------------------------------------------
+        let appState = {
+            user: JSON.parse(localStorage.getItem('skibidi_user') || 'null'),
+            turso: JSON.parse(localStorage.getItem('skibidi_turso') || '{"url":"","token":"","connected":false}'),
+            playlists: JSON.parse(localStorage.getItem('skibidi_playlists') || 'null') || [
+                { id: 'pl_1', name: 'ขับรถกลับบ้าน 🌃', desc: 'รวมเพลงเปิดคลอตอนรถติด', tracks: [SEED_YOUTUBE_TRACKS[1], SEED_YOUTUBE_TRACKS[0]] },
+                { id: 'pl_2', name: 'โหมดปั่นงานเงียบๆ 💻', desc: 'โฟกัสงาน 100%', tracks: [SEED_YOUTUBE_TRACKS[0], SEED_YOUTUBE_TRACKS[4]] }
+            ],
+            likedTracks: JSON.parse(localStorage.getItem('skibidi_likes') || '[]'),
+            curatedTracks: [...SEED_YOUTUBE_TRACKS],
+            searchResults: [...SEED_YOUTUBE_TRACKS],
+            currentTrack: SEED_YOUTUBE_TRACKS[0],
+            isPlaying: false,
+            isShuffle: false,
+            isRepeat: false,
+            activePlaylistId: null,
+            videoDockVisible: false
+        };
+
+        function persistLocalState() {
+            localStorage.setItem('skibidi_user', JSON.stringify(appState.user));
+            localStorage.setItem('skibidi_turso', JSON.stringify(appState.turso));
+            localStorage.setItem('skibidi_playlists', JSON.stringify(appState.playlists));
+            localStorage.setItem('skibidi_likes', JSON.stringify(appState.likedTracks));
+        }
+
+        // -------------------------------------------------------------------
+        // 3. KINETIC BRAND TYPOGRAPHY & SECRET 5-TAP TURSO TRIGGER
+        // -------------------------------------------------------------------
+        function initKineticText() {
+            const word = 'skibidi music';
+            ['gate-brand-kinetic', 'sidebar-brand-kinetic'].forEach(elId => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                el.innerHTML = word.split('').map((ch, idx) =>
+                    ch === ' '
+                        ? '<span class="inline-block w-1.5"></span>'
+                        : `<span class="brand-char" style="animation-delay:${idx * 0.07}s">${ch}</span>`
+                ).join('');
+            });
+        }
+
+        let secretTapCount = 0;
+        let secretTapResetTimer = null;
+
+        function handleSecretLogoTap(element) {
+            secretTapCount++;
+            clearTimeout(secretTapResetTimer);
+
+            // Subtle tactile pulse feedback
+            element.classList.remove('secret-tap-active');
+            void element.offsetWidth;
+            element.classList.add('secret-tap-active');
+
+            if (secretTapCount === 3 || secretTapCount === 4) {
+                showToast(`แตะอีก ${5 - secretTapCount} ครั้งเพื่อเปิดการตั้งค่าฐานข้อมูล...`);
+            }
+
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openTursoModal();
+                return;
+            }
+
+            secretTapResetTimer = setTimeout(() => {
+                secretTapCount = 0;
+            }, 1800);
+        }
+
+        // -------------------------------------------------------------------
+        // 4. TURSO EDGE DATABASE HTTP PIPELINE INTEGRATION
+        // -------------------------------------------------------------------
+        function openTursoModal() {
+            const modal = document.getElementById('turso-secret-modal');
+            document.getElementById('turso-url-input').value = appState.turso.url || '';
+            document.getElementById('turso-token-input').value = appState.turso.token || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTursoModal() {
+            const modal = document.getElementById('turso-secret-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function normalizeTursoHttpUrl(rawUrl) {
+            let clean = rawUrl.trim().replace(/\/$/, '');
+            if (clean.startsWith('libsql://')) {
+                clean = clean.replace('libsql://', 'https://');
+            }
+            return clean;
+        }
+
+        async function executeTursoPipeline(statements) {
+            if (!appState.turso.url || !appState.turso.token) {
+                throw new Error('Missing Turso URL or Auth Token');
+            }
+            const endpoint = `${normalizeTursoHttpUrl(appState.turso.url)}/v2/pipeline`;
+            const requests = statements.map(stmt => ({
+                type: 'execute',
+                stmt: typeof stmt === 'string' ? { sql: stmt } : stmt
+            }));
+            requests.push({ type: 'close' });
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${appState.turso.token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ requests })
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(`Turso Error (${response.status}): ${errText}`);
+            }
+            return await response.json();
+        }
+
+        async function saveAndConnectTurso() {
+            const url = document.getElementById('turso-url-input').value.trim();
+            const token = document.getElementById('turso-token-input').value.trim();
+            const logBox = document.getElementById('turso-log-box');
+            const btn = document.getElementById('turso-connect-btn');
+
+            if (!url || !token) {
+                logBox.textContent = '⚠️ กรุณากรอกทั้ง Turso Database URL และ Auth Token';
+                return;
+            }
+
+            btn.disabled = true;
+            logBox.textContent = '⏳ กำลังทดสอบการเชื่อมต่อและสร้างตารางบน Turso...';
+
+            appState.turso = { url, token, connected: false };
+
+            try {
+                await executeTursoPipeline([
+                    `CREATE TABLE IF NOT EXISTS skibidi_users (
+                        email TEXT PRIMARY KEY,
+                        name TEXT,
+                        google_linked INTEGER,
+                        updated_at TEXT
+                    );`,
+                    `CREATE TABLE IF NOT EXISTS skibidi_playlists (
+                        id TEXT PRIMARY KEY,
+                        user_email TEXT,
+                        name TEXT,
+                        tracks_json TEXT,
+                        updated_at TEXT
+                    );`
+                ]);
+
+                appState.turso.connected = true;
+                persistLocalState();
+                updateTursoStatusUI();
+                logBox.textContent = '✅ เชื่อมต่อ Turso สำเร็จ! ตาราง skibidi_users และ skibidi_playlists พร้อมใช้งาน';
+                showToast('เชื่อมต่อฐานข้อมูล Turso สำเร็จแล้ว 🗄️');
+                await syncUserDataToTurso();
+            } catch (err) {
+                appState.turso.connected = false;
+                persistLocalState();
+                updateTursoStatusUI();
+                logBox.textContent = `❌ เชื่อมต่อไม่สำเร็จ: ${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function syncUserDataToTurso() {
+            if (!appState.turso.connected) return;
+            try {
+                const email = appState.user?.email || 'guest@skibidi.local';
+                const name = appState.user?.name || 'Guest User';
+                const googleLinked = appState.user?.googleLinked ? 1 : 0;
+                const now = new Date().toISOString();
+
+                const stmts = [
+                    {
+                        sql: `INSERT OR REPLACE INTO skibidi_users (email, name, google_linked, updated_at) VALUES (?, ?, ?, ?)`,
+                        args: [
+                            { type: 'text', value: email },
+                            { type: 'text', value: name },
+                            { type: 'integer', value: String(googleLinked) },
+                            { type: 'text', value: now }
+                        ]
+                    }
+                ];
+
+                appState.playlists.forEach(pl => {
+                    stmts.push({
+                        sql: `INSERT OR REPLACE INTO skibidi_playlists (id, user_email, name, tracks_json, updated_at) VALUES (?, ?, ?, ?, ?)`,
+                        args: [
+                            { type: 'text', value: pl.id },
+                            { type: 'text', value: email },
+                            { type: 'text', value: pl.name },
+                            { type: 'text', value: JSON.stringify(pl.tracks) },
+                            { type: 'text', value: now }
+                        ]
+                    });
+                });
+
+                await executeTursoPipeline(stmts);
+                showToast('ซิงค์ข้อมูลลง Turso DB เรียบร้อย ✓');
+            } catch (e) {
+                console.warn('Turso sync skipped:', e.message);
+            }
+        }
+
+        function disconnectTurso() {
+            appState.turso = { url: '', token: '', connected: false };
+            document.getElementById('turso-url-input').value = '';
+            document.getElementById('turso-token-input').value = '';
+            document.getElementById('turso-log-box').textContent = 'สถานะ: ยกเลิกการเชื่อมต่อ Turso แล้ว';
+            persistLocalState();
+            updateTursoStatusUI();
+        }
+
+        function updateTursoStatusUI() {
+            const dot = document.getElementById('turso-status-dot');
+            const text = document.getElementById('turso-status-text');
+            if (appState.turso.connected) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                text.textContent = 'Turso Cloud';
+                text.className = 'text-[10px] text-emerald-400 font-mono';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-600';
+                text.textContent = 'Local Storage';
+                text.className = 'text-[10px] text-zinc-500 font-mono';
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 5. ACCOUNT CREATION & GOOGLE ACCOUNT LINKING
+        // -------------------------------------------------------------------
+        let isLinkingExistingAccount = false;
+
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            const loggedView = document.getElementById('auth-logged-in-view');
+            const guestView = document.getElementById('auth-guest-view');
+
+            if (appState.user) {
+                loggedView.classList.remove('hidden');
+                guestView.classList.add('hidden');
+                document.getElementById('profile-modal-name').textContent = appState.user.name;
+                document.getElementById('profile-modal-email').textContent = appState.user.email;
+                document.getElementById('profile-modal-avatar').textContent = appState.user.name.charAt(0).toUpperCase();
+
+                const statusEl = document.getElementById('profile-google-status');
+                const linkBox = document.getElementById('link-google-box');
+
+                if (appState.user.googleLinked) {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> เชื่อมต่อบัญชี Google แล้ว`;
+                    linkBox.classList.add('hidden');
+                } else {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-zinc-500"></span> บัญชีอีเมลทั่วไป (ยังไม่เชื่อม Google)`;
+                    linkBox.classList.remove('hidden');
+                }
+            } else {
+                loggedView.classList.add('hidden');
+                guestView.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLocalAccountRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            if (!name || !email) return;
+
+            appState.user = {
+                name,
+                email,
+                googleLinked: false
+            };
+            persistLocalState();
+            updateUserAccountUI();
+            closeAuthModal();
+            showToast(`ยินดีต้อนรับคุณ ${name}! สร้างบัญชีเรียบร้อย 🎉`);
+            syncUserDataToTurso();
+        }
+
+        function openGooglePickerSimulation(linkingMode) {
+            isLinkingExistingAccount = linkingMode;
+            const picker = document.getElementById('google-picker-modal');
+            picker.classList.remove('hidden');
+            picker.classList.add('flex');
+        }
+
+        function closeGooglePicker() {
+            const picker = document.getElementById('google-picker-modal');
+            picker.classList.add('hidden');
+            picker.classList.remove('flex');
+        }
+
+        function submitCustomGoogleEmail() {
+            const email = document.getElementById('custom-google-email').value.trim();
+            if (!email || !email.includes('@')) {
+                showToast('กรุณากรอกอีเมล Google ให้ถูกต้อง');
+                return;
+            }
+            const nameFromEmail = email.split('@')[0];
+            completeGoogleAuth(nameFromEmail, email);
+        }
+
+        function completeGoogleAuth(googleName, googleEmail) {
+            if (isLinkingExistingAccount && appState.user) {
+                appState.user.googleLinked = true;
+                appState.user.googleEmail = googleEmail;
+                showToast(`เชื่อมต่อบัญชีกับ ${googleEmail} สำเร็จแล้ว! ✓`);
+            } else {
+                appState.user = {
+                    name: googleName,
+                    email: googleEmail,
+                    googleLinked: true
+                };
+                showToast(`เข้าสู่ระบบด้วย Google (${googleEmail}) สำเร็จ!`);
+            }
+            persistLocalState();
+            updateUserAccountUI();
+            closeGooglePicker();
+            closeAuthModal();
+            syncUserDataToTurso();
+        }
+
+        function logoutUser() {
+            appState.user = null;
+            persistLocalState();
+            updateUserAccountUI();
+            closeAuthModal();
+            showToast('ออกจากระบบแล้ว');
+        }
+
+        function updateUserAccountUI() {
+            const nameEl = document.getElementById('sidebar-user-name');
+            const subEl = document.getElementById('sidebar-user-sub');
+            const avatarEl = document.getElementById('sidebar-user-avatar');
+            const gBadge = document.getElementById('sidebar-google-badge');
+            const gateLabel = document.getElementById('gate-auth-label');
+
+            if (appState.user) {
+                nameEl.textContent = appState.user.name;
+                subEl.textContent = appState.user.email;
+                avatarEl.textContent = appState.user.name.charAt(0).toUpperCase();
+                if (appState.user.googleLinked) {
+                    gBadge.classList.remove('hidden');
+                } else {
+                    gBadge.classList.add('hidden');
+                }
+                if (gateLabel) gateLabel.textContent = appState.user.name;
+            } else {
+                nameEl.textContent = 'ผู้เยี่ยมชม (Guest)';
+                subEl.textContent = 'คลิกเพื่อสร้างบัญชี / เชื่อม Google';
+                avatarEl.textContent = 'G';
+                gBadge.classList.add('hidden');
+                if (gateLabel) gateLabel.textContent = 'เข้าสู่ระบบ / เชื่อม Google';
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 6. REAL YOUTUBE SEARCH & YOUTUBE IFRAME PLAYER API
+        // -------------------------------------------------------------------
+        let ytPlayer = null;
+        let ytPlayerReady = false;
+        let pendingVideoIdToPlay = null;
+
+        // Called automatically by YouTube IFrame API script
+        window.onYouTubeIframeAPIReady = function () {
+            ytPlayer = new YT.Player('youtube-iframe-target', {
+                height: '100%',
+                width: '100%',
+                videoId: appState.currentTrack.id,
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1,
+                    rel: 0,
+                    hl: 'th',
+                    gl: 'TH'
+                },
+                events: {
+                    onReady: () => {
+                        ytPlayerReady = true;
+                        ytPlayer.setVolume(80);
+                        if (pendingVideoIdToPlay) {
+                            ytPlayer.loadVideoById(pendingVideoIdToPlay);
+                            pendingVideoIdToPlay = null;
+                        }
+                    },
+                    onStateChange: (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            appState.isPlaying = true;
+                            updatePlaybackVisuals();
+                        } else if (event.data === YT.PlayerState.PAUSED) {
+                            appState.isPlaying = false;
+                            updatePlaybackVisuals();
+                        } else if (event.data === YT.PlayerState.ENDED) {
+                            if (appState.isRepeat) {
+                                ytPlayer.seekTo(0);
+                                ytPlayer.playVideo();
+                            } else {
+                                playNextTrack();
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        // Search YouTube Thailand using public Piped/Invidious search APIs with resilient fallback
+        async function searchYouTubeThailand(query) {
+            const encoded = encodeURIComponent(query);
+            const instances = [
+                `https://pipedapi.kavin.rocks/search?q=${encoded}&filter=music_songs`,
+                `https://pipedapi.tokhmi.xyz/search?q=${encoded}&filter=all`,
+                `https://vid.puffyan.us/api/v1/search?q=${encoded}&region=TH`
+            ];
+
+            for (const apiUrl of instances) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3500);
+                    const res = await fetch(apiUrl, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+
+                    if (!res.ok) continue;
+                    const data = await res.json();
+
+                    // Handle Piped format
+                    if (data && Array.isArray(data.items)) {
+                        const mapped = data.items
+                            .filter(item => item.url && item.url.includes('/watch?v='))
+                            .slice(0, 12)
+                            .map(item => {
+                                const vidId = item.url.split('v=')[1]?.split('&')[0];
+                                return {
+                                    id: vidId,
+                                    title: item.title,
+                                    artist: item.uploaderName || 'YouTube Thailand',
+                                    mood: 'search',
+                                    durationSec: item.duration || 210,
+                                    thumb: item.thumbnail || `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
+                                };
+                            })
+                            .filter(t => t.id);
+                        if (mapped.length > 0) return mapped;
+                    }
+
+                    // Handle Invidious format
+                    if (Array.isArray(data)) {
+                        const mapped = data
+                            .filter(item => item.type === 'video' && item.videoId)
+                            .slice(0, 12)
+                            .map(item => ({
+                                id: item.videoId,
+                                title: item.title,
+                                artist: item.author || 'YouTube Thailand',
+                                mood: 'search',
+                                durationSec: item.lengthSeconds || 210,
+                                thumb: `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`
+                            }));
+                        if (mapped.length > 0) return mapped;
+                    }
+                } catch (e) {
+                    // Try next mirror silently
+                }
+            }
+
+            // Fallback: filter seed catalog + create instant YouTube search playable items
+            const localMatches = SEED_YOUTUBE_TRACKS.filter(t =>
+                t.title.toLowerCase().includes(query.toLowerCase()) ||
+                t.artist.toLowerCase().includes(query.toLowerCase())
+            );
+            return localMatches.length > 0 ? localMatches : SEED_YOUTUBE_TRACKS;
+        }
+
+        async function handleYouTubeSearchSubmit(e) {
+            e.preventDefault();
+            const q = document.getElementById('yt-search-input').value.trim();
+            if (!q) return;
+            await quickYouTubeSearch(q);
+        }
+
+        async function quickYouTubeSearch(query) {
+            document.getElementById('yt-search-input').value = query;
+            navigateTab('search');
+
+            const subtitle = document.getElementById('yt-search-subtitle');
+            const extLink = document.getElementById('yt-external-search-link');
+            const grid = document.getElementById('yt-search-results-grid');
+
+            subtitle.textContent = `กำลังค้นหา "${query}" จาก YouTube Thailand...`;
+            extLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&hl=th&gl=TH`;
+            grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">กำลังดึงรายการเพลงจาก YouTube...</div>`;
+
+            const results = await searchYouTubeThailand(query);
+            appState.searchResults = results;
+            subtitle.textContent = `พบ ${results.length} รายการสำหรับ "${query}" (YouTube TH)`;
+            grid.innerHTML = results.map(track => buildTrackCardHTML(track)).join('');
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------
+        // 7. GEMINI AI MOOD GATEKEEPER & INSIGHT ENGINE
+        // -------------------------------------------------------------------
+        const apiKey = "";
+
+        async function callGeminiAPI(promptText, jsonSchema = null) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }]
+            };
+            if (jsonSchema) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: jsonSchema
+                };
+            }
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('Gemini API request failed');
+            return await res.json();
+        }
+
+        function fillMoodPrompt(text) {
+            document.getElementById('gate-mood-textarea').value = text;
+        }
+
+        async function submitGatekeeperMood() {
+            const moodInput = document.getElementById('gate-mood-textarea').value.trim();
+            if (!moodInput) {
+                showToast('พิมพ์ความรู้สึกของคุณสั้นๆ ก่อนนะ ✨');
+                return;
+            }
+
+            const btn = document.getElementById('gate-submit-btn');
+            const loader = document.getElementById('gate-loading');
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            let searchQuery = moodInput;
+            let headline = `คัดเพลงสำหรับความรู้สึก: "${moodInput}"`;
+            let message = 'skibidi AI ค้นหาเพลงจริงจาก YouTube ประเทศไทย ที่เข้ากับอารมณ์ของคุณมาให้แล้ว';
+
+            try {
+                const schema = {
+                    type: "OBJECT",
+                    properties: {
+                        youtubeSearchQuery: { type: "STRING" },
+                        headline: { type: "STRING" },
+                        personalNote: { type: "STRING" }
+                    },
+                    required: ["youtubeSearchQuery", "headline", "personalNote"]
+                };
+
+                const aiRes = await callGeminiAPI(
+                    `ผู้ใช้กำลังจะเข้าแอปฟังเพลง skibidi music และพิมพ์ความรู้สึกว่า: "${moodInput}"
+                    ช่วยแปลงความรู้สึกนี้เป็นคำค้นหาเพลงบน YouTube Thailand (youtubeSearchQuery) ที่จะได้เพลงตรงอารมณ์ที่สุด (ภาษาไทยหรืออังกฤษก็ได้) พร้อมตั้งหัวข้อสั้นๆ (headline) และข้อความให้กำลังใจ/ชวนฟังเพลงอย่างเป็นธรรมชาติเหมือนเพื่อนคุยกัน (personalNote)`,
+                    schema
+                );
+                const parsed = JSON.parse(aiRes.candidates[0].content.parts[0].text);
+                searchQuery = parsed.youtubeSearchQuery || moodInput;
+                headline = parsed.headline || headline;
+                message = parsed.personalNote || message;
+            } catch (e) {
+                // Fallback keeps user's mood query directly for YouTube search
+            }
+
+            const tracks = await searchYouTubeThailand(searchQuery);
+            appState.curatedTracks = tracks;
+
+            document.getElementById('home-mood-title').textContent = headline;
+            document.getElementById('home-mood-desc').textContent = message;
+
+            btn.disabled = false;
+            loader.classList.add('hidden');
+            loader.classList.remove('flex');
+
+            enterAppDirectly();
+            renderHomeSection();
+            if (tracks.length > 0) {
+                selectAndPlayTrack(tracks[0]);
+            }
+        }
+
+        function enterAppDirectly() {
+            const gate = document.getElementById('gatekeeper-view');
+            const app = document.getElementById('app-workspace');
+            gate.classList.add('opacity-0', 'pointer-events-none');
+            app.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function reopenGatekeeper() {
+            const gate = document.getElementById('gatekeeper-view');
+            gate.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        async function generateSongInsightWithGemini() {
+            const box = document.getElementById('drawer-ai-insight');
+            const track = appState.currentTrack;
+            box.textContent = 'กำลังวิเคราะห์บรรยากาศของเพลงนี้...';
+            try {
+                const res = await callGeminiAPI(
+                    `เล่าเรื่องราวและความรู้สึกของเพลง "${track.title}" โดย "${track.artist}" สั้นๆ 3 ประโยค ภาษาไทยที่อ่านแล้วอบอุ่นและเข้าถึงอารมณ์คนฟัง`
+                );
+                box.textContent = res.candidates[0].content.parts[0].text;
+            } catch (e) {
+                box.textContent = `"${track.title}" เป็นเพลงที่ถ่ายทอดอารมณ์ได้อย่างละเมียดละไม เหมาะกับการเปิดคลอระหว่างพักผ่อนหรือเดินทางในเมืองใหญ่`;
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 8. PLAYBACK CONTROLS & UI UPDATES
+        // -------------------------------------------------------------------
+        function selectAndPlayTrack(track) {
+            appState.currentTrack = track;
+            appState.isPlaying = true;
+
+            document.getElementById('player-track-title').textContent = track.title;
+            document.getElementById('player-track-artist').textContent = `${track.artist} • YouTube TH`;
+            document.getElementById('player-thumb').src = track.thumb;
+
+            document.getElementById('drawer-track-title').textContent = track.title;
+            document.getElementById('drawer-track-artist').textContent = track.artist;
+            document.getElementById('drawer-track-thumb').src = track.thumb;
+            document.getElementById('drawer-yt-link').href = `https://www.youtube.com/watch?v=${track.id}&hl=th&gl=TH`;
+
+            updateLikeHeartUI();
+            updatePlaybackVisuals();
+
+            if (ytPlayerReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                ytPlayer.loadVideoById(track.id);
+            } else {
+                pendingVideoIdToPlay = track.id;
+            }
+
+            renderHomeSection();
+        }
+
+        function togglePlayState() {
+            if (!ytPlayerReady || !ytPlayer) return;
+            if (appState.isPlaying) {
+                ytPlayer.pauseVideo();
+                appState.isPlaying = false;
+            } else {
+                ytPlayer.playVideo();
+                appState.isPlaying = true;
+            }
+            updatePlaybackVisuals();
+        }
+
+        function updatePlaybackVisuals() {
+            const btn = document.getElementById('ctrl-play-btn');
+            const thumb = document.getElementById('player-thumb');
+            btn.innerHTML = appState.isPlaying
+                ? `<i data-lucide="pause" class="w-4 h-4 fill-current"></i>`
+                : `<i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>`;
+
+            if (appState.isPlaying) {
+                thumb.classList.remove('vinyl-paused');
+                thumb.classList.add('vinyl-spinning');
+            } else {
+                thumb.classList.remove('vinyl-spinning');
+                thumb.classList.add('vinyl-paused');
+            }
+            lucide.createIcons();
+        }
+
+        function playNextTrack() {
+            const list = appState.curatedTracks.length > 0 ? appState.curatedTracks : SEED_YOUTUBE_TRACKS;
+            if (appState.isShuffle) {
+                const rand = list[Math.floor(Math.random() * list.length)];
+                selectAndPlayTrack(rand);
+                return;
+            }
+            const idx = list.findIndex(t => t.id === appState.currentTrack.id);
+            const next = list[(idx + 1) % list.length];
+            selectAndPlayTrack(next);
+        }
+
+        function playPreviousTrack() {
+            const list = appState.curatedTracks.length > 0 ? appState.curatedTracks : SEED_YOUTUBE_TRACKS;
+            const idx = list.findIndex(t => t.id === appState.currentTrack.id);
+            const prev = list[(idx - 1 + list.length) % list.length];
+            selectAndPlayTrack(prev);
+        }
+
+        function playFirstCurated() {
+            if (appState.curatedTracks.length > 0) {
+                selectAndPlayTrack(appState.curatedTracks[0]);
+            }
+        }
+
+        function toggleShuffleMode() {
+            appState.isShuffle = !appState.isShuffle;
+            document.getElementById('ctrl-shuffle').classList.toggle('text-rose-400', appState.isShuffle);
+            showToast(appState.isShuffle ? 'เปิดโหมดสุ่มเพลง' : 'ปิดโหมดสุ่มเพลง');
+        }
+
+        function toggleRepeatMode() {
+            appState.isRepeat = !appState.isRepeat;
+            document.getElementById('ctrl-repeat').classList.toggle('text-rose-400', appState.isRepeat);
+            showToast(appState.isRepeat ? 'เปิดเล่นซ้ำเพลงนี้' : 'ปิดเล่นซ้ำ');
+        }
+
+        function handleSeekBarInput(pct) {
+            if (!ytPlayerReady || !ytPlayer) return;
+            const dur = ytPlayer.getDuration() || 0;
+            if (dur > 0) {
+                ytPlayer.seekTo((pct / 100) * dur, true);
+            }
+        }
+
+        function handleVolumeInput(val) {
+            if (ytPlayerReady && ytPlayer) {
+                ytPlayer.setVolume(Number(val));
+            }
+        }
+
+        function toggleVideoDock() {
+            appState.videoDockVisible = !appState.videoDockVisible;
+            const dock = document.getElementById('yt-video-dock');
+            dock.classList.toggle('hidden', !appState.videoDockVisible);
+        }
+
+        // Sync YouTube IFrame timeline every 500ms
+        setInterval(() => {
+            if (ytPlayerReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && appState.isPlaying) {
+                const now = ytPlayer.getCurrentTime() || 0;
+                const total = ytPlayer.getDuration() || 0;
+                document.getElementById('player-time-now').textContent = formatSeconds(now);
+                if (total > 0) {
+                    document.getElementById('player-time-end').textContent = formatSeconds(total);
+                    document.getElementById('player-seek-bar').value = (now / total) * 100;
+                }
+            }
+        }, 500);
+
+        // -------------------------------------------------------------------
+        // 9. AMBIENT SOUNDSCAPE (WEB AUDIO) & POMODORO FOCUS
+        // -------------------------------------------------------------------
+        let ambientCtx = null;
+        const ambientChannels = { rain: null, vinyl: null, night: null };
+
+        function setAmbientLayer(type, value) {
+            const vol = parseFloat(value);
+            document.getElementById(`lbl-ambient-${type}`).textContent = `${Math.round(vol * 100)}%`;
+
+            if (!ambientCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                ambientCtx = new AudioCtx();
+            }
+            if (ambientCtx.state === 'suspended') ambientCtx.resume();
+
+            if (vol <= 0) {
+                if (ambientChannels[type]) {
+                    ambientChannels[type].gain.setTargetAtTime(0, ambientCtx.currentTime, 0.08);
+                }
+                return;
+            }
+
+            if (!ambientChannels[type]) {
+                const len = ambientCtx.sampleRate * 3;
+                const buf = ambientCtx.createBuffer(1, len, ambientCtx.sampleRate);
+                const ch = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) {
+                    if (type === 'rain') ch[i] = (Math.random() * 2 - 1) * 0.3;
+                    else if (type === 'vinyl') ch[i] = Math.random() > 0.993 ? (Math.random() * 2 - 1) * 0.75 : (Math.random() * 2 - 1) * 0.015;
+                    else ch[i] = Math.sin(i / 40) * (Math.random() * 0.12);
+                }
+                const src = ambientCtx.createBufferSource();
+                src.buffer = buf;
+                src.loop = true;
+
+                const filter = ambientCtx.createBiquadFilter();
+                filter.type = type === 'vinyl' ? 'highpass' : 'lowpass';
+                filter.frequency.value = type === 'rain' ? 850 : (type === 'vinyl' ? 1900 : 1200);
+
+                const gain = ambientCtx.createGain();
+                gain.gain.value = vol * 0.3;
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(ambientCtx.destination);
+                src.start();
+                ambientChannels[type] = gain;
+            } else {
+                ambientChannels[type].gain.setTargetAtTime(vol * 0.3, ambientCtx.currentTime, 0.08);
+            }
+        }
+
+        let pomoSec = 25 * 60;
+        let pomoTimer = null;
+
+        function togglePomodoroTimer() {
+            const btn = document.getElementById('pomodoro-start-btn');
+            const lbl = document.getElementById('pomodoro-state-label');
+            if (pomoTimer) {
+                clearInterval(pomoTimer);
+                pomoTimer = null;
+                btn.textContent = 'เริ่มจับเวลา';
+                lbl.textContent = 'หยุดชั่วคราว';
+            } else {
+                btn.textContent = 'หยุดชั่วคราว';
+                lbl.textContent = 'กำลังโฟกัสงาน...';
+                pomoTimer = setInterval(() => {
+                    if (pomoSec > 0) {
+                        pomoSec--;
+                        document.getElementById('pomodoro-clock').textContent = formatSeconds(pomoSec);
+                    } else {
+                        clearInterval(pomoTimer);
+                        pomoTimer = null;
+                        if (ytPlayerReady && ytPlayer) ytPlayer.setVolume(20);
+                        showToast('ครบ 25 นาทีแล้ว! หรี่เสียงเพลงให้พักสายตา ☕');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPomodoroTimer() {
+            clearInterval(pomoTimer);
+            pomoTimer = null;
+            pomoSec = 25 * 60;
+            document.getElementById('pomodoro-clock').textContent = '25:00';
+            document.getElementById('pomodoro-start-btn').textContent = 'เริ่มจับเวลา';
+            document.getElementById('pomodoro-state-label').textContent = 'พร้อมเริ่มรอบโฟกัส';
+        }
+
+        // -------------------------------------------------------------------
+        // 10. RENDERING CARDS, PLAYLISTS, LIKES & NAVIGATION
+        // -------------------------------------------------------------------
+        function navigateTab(tabKey) {
+            ['home', 'search', 'explore', 'studio', 'playlist'].forEach(k => {
+                document.getElementById(`tab-${k}`).classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabKey}`).classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-nav').forEach(b => {
+                b.classList.remove('bg-zinc-800/80', 'text-white');
+                b.classList.add('text-zinc-400');
+            });
+            const activeBtn = document.getElementById(`nav-btn-${tabKey}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-zinc-800/80', 'text-white');
+                activeBtn.classList.remove('text-zinc-400');
+            }
+        }
+
+        function buildTrackCardHTML(track) {
+            const isCurrent = appState.currentTrack && appState.currentTrack.id === track.id;
+            const safeTrackJson = encodeURIComponent(JSON.stringify(track));
+            return `
+                <div onclick="playEncodedTrack('${safeTrackJson}')"
+                    class="panel-surface hover:bg-cardHover rounded-2xl p-3.5 transition cursor-pointer group flex flex-col justify-between ${isCurrent ? 'border-rose-500/50 bg-zinc-900' : ''}">
+                    <div>
+                        <div class="aspect-video rounded-xl overflow-hidden bg-zinc-900 mb-3 relative">
+                            <img src="${track.thumb}" alt="${track.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            <div class="w-9 h-9 rounded-full bg-white text-zinc-950 flex items-center justify-center absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition shadow-lg">
+                                <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                            </div>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug group-hover:text-rose-400 transition">${track.title}</h4>
+                        <p class="text-[11px] text-zinc-400 truncate mt-1">${track.artist}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 mt-2 border-t border-white/[0.05] text-[11px] text-zinc-500" onclick="event.stopPropagation()">
+                        <span>YouTube TH</span>
+                        <button onclick="addEncodedTrackToPlaylist('${safeTrackJson}')" class="hover:text-white flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> เพิ่มเข้าลิสต์
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function playEncodedTrack(encoded) {
+            const track = JSON.parse(decodeURIComponent(encoded));
+            selectAndPlayTrack(track);
+        }
+
+        function addEncodedTrackToPlaylist(encoded) {
+            const track = JSON.parse(decodeURIComponent(encoded));
+            if (appState.playlists.length === 0) return;
+            const target = appState.playlists[0];
+            if (!target.tracks.some(t => t.id === track.id)) {
+                target.tracks.push(track);
+                persistLocalState();
+                renderPlaylistsUI();
+                syncUserDataToTurso();
+                showToast(`เพิ่ม "${track.title}" ลงใน ${target.name} แล้ว`);
+            } else {
+                showToast('เพลงนี้อยู่ในเพลย์ลิสต์แล้ว');
+            }
+        }
+
+        function addCurrentToActivePlaylist() {
+            if (appState.currentTrack) {
+                addEncodedTrackToPlaylist(encodeURIComponent(JSON.stringify(appState.currentTrack)));
+            }
+        }
+
+        function renderHomeSection() {
+            const curatedGrid = document.getElementById('home-curated-grid');
+            curatedGrid.innerHTML = appState.curatedTracks.slice(0, 8).map(t => buildTrackCardHTML(t)).join('');
+
+            const trendingList = document.getElementById('home-trending-list');
+            trendingList.innerHTML = SEED_YOUTUBE_TRACKS.map((track, i) => {
+                const isCurrent = appState.currentTrack.id === track.id;
+                const safeJson = encodeURIComponent(JSON.stringify(track));
+                return `
+                    <div onclick="playEncodedTrack('${safeJson}')" class="flex items-center justify-between px-4 py-3 hover:bg-zinc-900/80 transition cursor-pointer ${isCurrent ? 'bg-zinc-900' : ''}">
+                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                            <span class="w-4 text-xs font-mono text-zinc-500">${i + 1}</span>
+                            <img src="${track.thumb}" alt="" class="w-10 h-10 rounded-lg object-cover bg-zinc-800 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-semibold ${isCurrent ? 'text-rose-400' : 'text-white'} truncate">${track.title}</div>
+                                <div class="text-[11px] text-zinc-400 truncate">${track.artist}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0" onclick="event.stopPropagation()">
+                            <button onclick="addEncodedTrackToPlaylist('${safeJson}')" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer" title="เพิ่มลงเพลย์ลิสต์">
+                                <i data-lucide="list-plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderPlaylistsUI();
+            lucide.createIcons();
+        }
+
+        function renderPlaylistsUI() {
+            const sidebarList = document.getElementById('sidebar-playlist-list');
+            sidebarList.innerHTML = appState.playlists.map(pl => `
+                <button onclick="openPlaylistPage('${pl.id}')" class="w-full text-left px-3 py-2 rounded-lg text-xs text-zinc-400 hover:text-white hover:bg-zinc-900 truncate flex items-center justify-between transition cursor-pointer">
+                    <span class="truncate">${pl.name}</span>
+                    <span class="text-[10px] font-mono text-zinc-600">${pl.tracks.length}</span>
+                </button>
+            `).join('');
+
+            const homeGrid = document.getElementById('home-playlists-grid');
+            homeGrid.innerHTML = appState.playlists.map(pl => {
+                const cover = pl.tracks[0]?.thumb || 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg';
+                return `
+                    <div onclick="openPlaylistPage('${pl.id}')" class="panel-surface hover:bg-cardHover rounded-2xl p-3.5 transition cursor-pointer group">
+                        <div class="aspect-square rounded-xl overflow-hidden bg-zinc-900 mb-3 relative">
+                            <img src="${cover}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-white truncate">${pl.name}</h4>
+                        <p class="text-[11px] text-zinc-400 truncate mt-0.5">${pl.tracks.length} เพลง</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPlaylistPage(plId) {
+            appState.activePlaylistId = plId;
+            const pl = appState.playlists.find(p => p.id === plId);
+            if (!pl) return;
+            navigateTab('playlist');
+
+            const cover = pl.tracks[0]?.thumb || 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg';
+            document.getElementById('playlist-hero-box').innerHTML = `
+                <img src="${cover}" alt="" class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover bg-zinc-800 shadow-lg">
+                <div class="space-y-2 text-center sm:text-left flex-1">
+                    <span class="text-[11px] uppercase tracking-wider text-rose-400 font-semibold">Playlist</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">${pl.name}</h2>
+                    <p class="text-xs text-zinc-400">${pl.desc || 'เพลย์ลิสต์ส่วนตัว'} • ${pl.tracks.length} เพลง</p>
+                </div>
+            `;
+
+            const container = document.getElementById('playlist-tracks-container');
+            container.innerHTML = pl.tracks.length === 0
+                ? `<div class="p-8 text-center text-xs text-zinc-400">ยังไม่มีเพลงในเพลย์ลิสต์นี้ ลองค้นหาเพลงจาก YouTube แล้วกดเพิ่มได้เลย</div>`
+                : pl.tracks.map((t, i) => {
+                    const safeJson = encodeURIComponent(JSON.stringify(t));
+                    return `
+                        <div onclick="playEncodedTrack('${safeJson}')" class="flex items-center justify-between px-4 py-3 hover:bg-zinc-900/80 cursor-pointer">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="text-xs font-mono text-zinc-500 w-4">${i + 1}</span>
+                                <img src="${t.thumb}" class="w-10 h-10 rounded-lg object-cover shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-semibold text-white truncate">${t.title}</div>
+                                    <div class="text-[11px] text-zinc-400 truncate">${t.artist}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            lucide.createIcons();
+        }
+
+        function openNewPlaylistModal() {
+            const m = document.getElementById('new-playlist-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeNewPlaylistModal() {
+            const m = document.getElementById('new-playlist-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function createNewPlaylist() {
+            const name = document.getElementById('playlist-name-field').value.trim();
+            const desc = document.getElementById('playlist-desc-field').value.trim();
+            if (!name) return;
+
+            appState.playlists.unshift({
+                id: 'pl_' + Date.now(),
+                name,
+                desc,
+                tracks: appState.currentTrack ? [appState.currentTrack] : []
+            });
+            document.getElementById('playlist-name-field').value = '';
+            document.getElementById('playlist-desc-field').value = '';
+            persistLocalState();
+            renderPlaylistsUI();
+            closeNewPlaylistModal();
+            syncUserDataToTurso();
+            showToast(`สร้างเพลย์ลิสต์ "${name}" เรียบร้อย`);
+        }
+
+        function renderExploreMoods() {
+            const grid = document.getElementById('mood-pills-grid');
+            grid.innerHTML = MOOD_PRESETS.map(m => `
+                <button onclick="selectExploreMood('${m.query}')" class="panel-surface hover:bg-cardHover p-4 rounded-2xl text-left transition cursor-pointer">
+                    <div class="text-2xl mb-2">${m.icon}</div>
+                    <div class="text-xs sm:text-sm font-bold text-white">${m.label}</div>
+                </button>
+            `).join('');
+
+            document.getElementById('mood-results-grid').innerHTML = SEED_YOUTUBE_TRACKS.map(t => buildTrackCardHTML(t)).join('');
+        }
+
+        async function selectExploreMood(query) {
+            const grid = document.getElementById('mood-results-grid');
+            grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-zinc-400">กำลังค้นหาเพลงแนว "${query}" จาก YouTube...</div>`;
+            const results = await searchYouTubeThailand(query);
+            grid.innerHTML = results.map(t => buildTrackCardHTML(t)).join('');
+            lucide.createIcons();
+        }
+
+        function toggleLikeCurrentTrack() {
+            const id = appState.currentTrack.id;
+            const exists = appState.likedTracks.includes(id);
+            if (exists) {
+                appState.likedTracks = appState.likedTracks.filter(x => x !== id);
+            } else {
+                appState.likedTracks.push(id);
+                showToast('เพิ่มในรายการที่ถูกใจ ❤️');
+            }
+            persistLocalState();
+            updateLikeHeartUI();
+        }
+
+        function updateLikeHeartUI() {
+            const btn = document.getElementById('player-heart-btn');
+            const liked = appState.likedTracks.includes(appState.currentTrack.id);
+            btn.className = `p-2 rounded-full hover:bg-zinc-800 transition cursor-pointer ${liked ? 'text-rose-500' : 'text-zinc-400 hover:text-rose-500'}`;
+        }
+
+        function toggleSidePanel() {
+            const drawer = document.getElementById('right-info-drawer');
+            drawer.classList.toggle('hidden');
+            drawer.classList.toggle('flex');
+        }
+
+        function closeSidePanel() {
+            const drawer = document.getElementById('right-info-drawer');
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+        }
+
+        function formatSeconds(sec) {
+            const s = Math.floor(sec || 0);
+            const m = Math.floor(s / 60);
+            const rem = s % 60;
+            return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+        }
+
+        function showToast(msg) {
+            const stack = document.getElementById('toast-stack');
+            const el = document.createElement('div');
+            el.className = 'bg-zinc-900 border border-white/15 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all duration-300';
+            el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>${msg}</span>`;
+            stack.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-x-3');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initKineticText();
+            updateUserAccountUI();
+            updateTursoStatusUI();
+            renderHomeSection();
+            renderExploreMoods();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
